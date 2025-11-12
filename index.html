@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MyNotes42 - Bharath Reddy</title>
+
+  <style>
+    body {
+      font-family: "Poppins", system-ui, sans-serif;
+      background: #fffbe9;
+      margin: 0;
+      padding: 0;
+      color: #333;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      background: #fef6b2;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 1.6rem;
+      color: #2b5c2b;
+      border-bottom: 2px solid #f1e47a;
+    }
+
+    .profile-btn {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #2b5c2b;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s ease;
+    }
+
+    .profile-btn:hover { transform: scale(1.05); }
+
+    .profile-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .container { padding: 16px; }
+
+    .upload-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .upload-card label {
+      display: block;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #444;
+    }
+
+    .upload-card select,
+    .upload-card input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      margin-top: 14px;
+      background: #ffde59;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover { background: #ffe57e; }
+
+    #status { font-size: 0.9rem; color: #666; margin-top: 6px; }
+
+    #notesContainer {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .note {
+      background: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      position: relative;
+    }
+
+    .note a { color: #2b5c2b; text-decoration: none; font-weight: bold; }
+    .note a:hover { text-decoration: underline; }
+
+    .delete-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #ff5c5c;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover { background: #ff2e2e; }
+
+    /* Profile page styling */
+    #profilePage {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+      animation: slideIn 0.4s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(50px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    #profilePage header {
+      background: #fef6b2;
+      padding: 25px 10px;
+      border-bottom: 3px solid #f1e47a;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #2b5c2b;
+    }
+
+    .profile-img {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      border: 4px solid #2b5c2b;
+      object-fit: cover;
+      margin-top: 20px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .intro-text { margin-top: 20px; font-size: 1.5rem; font-weight: 600; line-height: 1.5; }
+    .intro-text span { color: #f9a826; }
+
+    .link-card {
+      background: #fff;
+      padding: 14px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      margin: 10px auto;
+      width: 80%;
+      max-width: 400px;
+    }
+
+    .link-card a {
+      text-decoration: none;
+      color: #2b5c2b;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .back-btn {
+      margin-top: 30px;
+      padding: 10px 25px;
+      background: #2b5c2b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Main Page -->
+  <div id="mainPage">
+    <header class="topbar">
+      <h1>MyNotes42</h1>
+      <div class="profile-btn" id="profileBtn">
+        <img src="1000078762.jpg" alt="Profile" />
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="upload-card">
+        <h2>Upload Notes</h2>
+        <label>Your email (needed for delete access)</label>
+        <input id="userEmailInput" type="email" placeholder="you@example.com" />
+
+        <label>Course</label>
+        <select id="course">
+          <option value="">Select Course</option>
+          <option value="Polytechnic">Polytechnic</option>
+          <option value="BTech">BTech</option>
+          <option value="Others">Others</option>
+        </select>
+
+        <label>Branch</label>
+        <select id="branch"><option value="">Select Branch</option></select>
+
+        <label>Semester</label>
+        <select id="semester"><option value="">Select Semester</option></select>
+
+        <label>Subject (optional)</label>
+        <input id="subject" type="text" placeholder="e.g. Biology" />
+
+        <label>Upload PDF</label>
+        <input id="fileInput" type="file" accept="application/pdf" />
+
+        <button id="uploadBtn">Upload PDF</button>
+        <p id="status"></p>
+      </section>
+
+      <section class="notes-list">
+        <h3>All Notes</h3>
+        <div id="notesContainer">Loading notes...</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Profile Page -->
+  <div id="profilePage">
+    <header>Bharath Reddy</header>
+  
+    <div class="intro-text">
+      Hey there 👋, I'm <span>Bharath Reddy</span><br />
+      A passionate <span>Web Developer</span> & <span>Programmer</span><br />
+      
+      
+    </div>
+
+    <div class="link-card"><a href="https://www.linkedin.com/in/m-bharath-reddy-4a123838b" target="_blank">LinkedIn</a></div>
+    <div class="link-card"><a href="https://github.com/hwhydra4116-web" target="_blank">GitHub</a></div>
+
+    <button class="back-btn" id="backBtn">⬅ Back to MyNotes42</button>
+  </div>
+
+  <!-- Script -->
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://jrrpinzgrzcmtknqkqsv.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpycnBpbnpncnpjbXRrbnFrcXN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI5NDc0NzcsImV4cCI6MjA3ODUyMzQ3N30.0WYNOzSh1K23fsDIKVfzhooWOIBBmrPaKDyWP7sFo-Q";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const adminEmail = "gamingmarco143@gmail.com";
+
+    const courseEl = document.getElementById("course");
+    const branchEl = document.getElementById("branch");
+    const semesterEl = document.getElementById("semester");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const fileInput = document.getElementById("fileInput");
+    const statusEl = document.getElementById("status");
+    const notesContainer = document.getElementById("notesContainer");
+
+    // --- Dropdown logic ---
+    courseEl.addEventListener("change", () => {
+      branchEl.innerHTML = "";
+      semesterEl.innerHTML = "";
+      if (courseEl.value === "Polytechnic") {
+        ["CSE", "EEE", "ECE", "CME", "CE"].forEach(b => branchEl.add(new Option(b, b)));
+        for (let i = 1; i <= 6; i++) semesterEl.add(new Option("Semester " + i, i));
+      } else if (courseEl.value === "BTech") {
+        ["CSE", "EEE", "AI", "IT", "ECE"].forEach(b => branchEl.add(new Option(b, b)));
+        for (let i = 1; i <= 8; i++) semesterEl.add(new Option("Semester " + i, i));
+      } else {
+        branchEl.add(new Option("Others", "Others"));
+        semesterEl.add(new Option("N/A", "N/A"));
+      }
+    });
+
+    // --- Upload logic ---
+    uploadBtn.addEventListener("click", async () => {
+      const email = document.getElementById("userEmailInput").value.trim();
+      const course = courseEl.value;
+      const branch = branchEl.value;
+      const semester = semesterEl.value;
+      const subject = document.getElementById("subject").value.trim();
+      const file = fileInput.files[0];
+
+      if (!email || !file || !course || !branch || !semester) {
+        alert("Please fill all required fields and select a file.");
+        return;
+      }
+
+      statusEl.textContent = "Uploading...";
+
+      const fileName = `${Date.now()}_${file.name}`;
+      const { error: uploadError } = await supabase.storage.from("Notes").upload(fileName, file);
+
+      if (uploadError) {
+        statusEl.textContent = "Upload failed: " + uploadError.message;
+        return;
+      }
+
+      const { data: urlData } = supabase.storage.from("Notes").getPublicUrl(fileName);
+      const fileUrl = urlData.publicUrl;
+
+      const { error: insertError } = await supabase.from("noteslist").insert([
+        { course, branch, semester, subject, url: fileUrl, uploaded_by: email, file_name: fileName }
+      ]);
+
+      if (insertError) {
+        statusEl.textContent = "Database error: " + insertError.message;
+      } else {
+        statusEl.textContent = "✅ Upload successful!";
+        fileInput.value = "";
+        loadNotes();
+      }
+    });
+
+    // --- Load Notes ---
+    async function loadNotes() {
+      notesContainer.textContent = "Loading notes...";
+      const { data, error } = await supabase.from("noteslist").select("*").order("id", { ascending: false });
+
+      if (error) {
+        notesContainer.textContent = "Error loading notes: " + error.message;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        notesContainer.textContent = "No notes uploaded yet.";
+        return;
+      }
+
+      const currentUser = document.getElementById("userEmailInput").value.trim();
+      notesContainer.innerHTML = "";
+      data.forEach(note => {
+        const div = document.createElement("div");
+        div.className = "note";
+        div.innerHTML = `
+          <h4>${note.subject || "Untitled Note"}</h4>
+          <p>📘 ${note.course} - ${note.branch} | Semester ${note.semester}</p>
+          <a href="${note.url}" target="_blank">View / Download PDF</a>
+          <p>👤 Uploaded by: ${note.uploaded_by}</p>
+        `;
+
+        if (currentUser === note.uploaded_by || currentUser === adminEmail) {
+          const delBtn = document.createElement("button");
+          delBtn.textContent = "Delete";
+          delBtn.className = "delete-btn";
+          delBtn.onclick = () => deleteNote(note);
+          div.appendChild(delBtn);
+        }
+
+        notesContainer.appendChild(div);
+      });
+    }
+
+    // --- Delete logic ---
+    async function deleteNote(note) {
+      if (!confirm(`Are you sure you want to delete "${note.subject}"?`)) return;
+
+      const { error: storageError } = await supabase.storage.from("Notes").remove([note.file_name]);
+      if (storageError) {
+        alert("Error deleting file: " + storageError.message);
+        return;
+      }
+
+      const { error: dbError } = await supabase.from("noteslist").delete().eq("id", note.id);
+      if (dbError) {
+        alert("Error deleting record: " + dbError.message);
+        return;
+      }
+
+      alert("✅ Note deleted successfully!");
+      loadNotes();
+    }
+
+    // --- Profile toggle ---
+    document.getElementById("profileBtn").onclick = () => {
+      document.getElementById("mainPage").style.display = "none";
+      document.getElementById("profilePage").style.display = "block";
+    };
+
+    document.getElementById("backBtn").onclick = () => {
+      document.getElementById("profilePage").style.display = "none";
+      document.getElementById("mainPage").style.display = "block";
+      loadNotes();
+    };
+
+    loadNotes();
+  </script>
+</body>
+</html>
