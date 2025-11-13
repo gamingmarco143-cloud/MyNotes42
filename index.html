@@ -55,7 +55,7 @@
       object-fit: cover;
     }
 
-    .container { padding: 16px; }
+    .container { padding: 16px; max-width: 920px; margin: 0 auto; }
 
     .upload-card {
       background: #fff;
@@ -68,7 +68,7 @@
     .upload-card label {
       display: block;
       margin-top: 10px;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       color: #444;
     }
 
@@ -79,6 +79,7 @@
       margin-top: 6px;
       border-radius: 10px;
       border: 1px solid #ccc;
+      box-sizing: border-box;
     }
 
     button {
@@ -129,57 +130,116 @@
 
     .delete-btn:hover { background: #ff2e2e; }
 
-    /* Profile Page */
+    /* overlay for drawer */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      z-index: 9990;
+    }
+    .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+
+    /* PROFILE SLIDE PANEL */
     #profilePage {
-      display: none;
-      text-align: center;
-      padding: 40px 20px;
-      animation: slideIn 0.4s ease;
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 85%;
+      max-width: 720px;
+      height: 100vh;
+      background: #ffffff;
+      box-shadow: -3px 0px 16px rgba(0,0,0,0.18);
+      z-index: 9991;
+      transition: right 0.45s ease;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateX(50px); }
-      to { opacity: 1; transform: translateX(0); }
+    /* When open */
+    #profilePage.open { right: 0; }
+
+    /* Banner */
+    .profile-banner {
+      width: 100%;
+      height: 160px;
+      background: linear-gradient(135deg, #ffd95a 0%, #b7e07a 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
 
-    #profilePage header {
-      background: #fef6b2;
-      padding: 25px 10px;
-      border-bottom: 3px solid #f1e47a;
-      font-size: 2.2rem;
-      font-weight: 700;
+    .profile-banner h1 {
       color: #2b5c2b;
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin: 0;
     }
 
-    .intro-text { margin-top: 20px; font-size: 1.5rem; font-weight: 600; line-height: 1.5; }
-    .intro-text span { color: #f9a826; }
+    /* Profile content */
+    .profile-content {
+      padding: 22px;
+      text-align: center;
+    }
+
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 4px solid #2b5c2b;
+      object-fit: cover;
+      margin-top: -70px;
+      background: #fff;
+      display: inline-block;
+    }
+
+    .profile-content h2 {
+      margin: 12px 0 6px;
+      color: #2b5c2b;
+      font-size: 1.6rem;
+    }
+
+    .profile-content p {
+      font-size: 1rem;
+      color: #444;
+      margin: 8px 0 16px;
+    }
 
     .link-card {
       background: #fff;
-      padding: 14px 20px;
-      border-radius: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
       margin: 10px auto;
-      width: 80%;
-      max-width: 400px;
+      width: 85%;
+      max-width: 360px;
+      text-align: center;
     }
 
     .link-card a {
-      text-decoration: none;
       color: #2b5c2b;
-      font-size: 1.2rem;
+      text-decoration: none;
+      font-size: 1rem;
       font-weight: 600;
     }
 
-    .back-btn {
-      margin-top: 30px;
-      padding: 10px 25px;
-      background: #2b5c2b;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
+    .close-btn {
+      display:inline-block;
+      margin-top:18px;
+      background:#2b5c2b;
+      color:#fff;
+      padding:10px 18px;
+      border-radius:8px;
+      border:none;
+      cursor:pointer;
+      font-weight:600;
+    }
+
+    /* small screens tweak */
+    @media (min-width: 920px) {
+      .container { max-width: 1100px; }
     }
   </style>
 </head>
@@ -189,26 +249,25 @@
   <div id="mainPage">
     <header class="topbar">
       <h1>MyNotes42</h1>
-      <div class="profile-btn" id="profileBtn">
-     <img src="https://cdn-icons-png.flaticon.com/512/3177/3177440.png" alt="Profile" />
-      </div>
-
+      <div style="display:flex; gap:12px; align-items:center;">
+        <!-- search icon / placeholder kept minimal -->
+        <div class="profile-btn" id="profileBtn" title="Profile">
+          <img src="https://cdn-icons-png.flaticon.com/512/3177/3177440.png" alt="Profile" />
+        </div>
       </div>
     </header>
 
     <main class="container">
-
-      <input id="searchBar" class="search-box" type="text" placeholder="Search notes (subject, course, branch)...">
+      <input id="searchBar" class="search-box" type="text" placeholder="Search notes (subject, course, branch)..." />
 
       <section class="upload-card">
         <h2>Upload Notes</h2>
 
         <label>Your Name</label>
-<input id="userNameInput" type="text" placeholder="Enter your name" />
+        <input id="userNameInput" type="text" placeholder="Enter your name" />
 
-<label>Your Email (needed for delete access)</label>
-<input id="userEmailInput" type="email" placeholder="you@example.com" />
-
+        <label>Your Email (needed for delete access)</label>
+        <input id="userEmailInput" type="email" placeholder="you@example.com" />
 
         <label>Course</label>
         <select id="course">
@@ -241,191 +300,241 @@
     </main>
   </div>
 
-  <!-- PROFILE PAGE -->
-  <div id="profilePage">
-    <header>Bharath Reddy</header>
+  <!-- OVERLAY for drawer (click outside to close) -->
+  <div id="drawerOverlay" class="drawer-overlay"></div>
 
-    <div class="intro-text">
-      Hey there 👋, I'm <span>Bharath Reddy</span><br />
-      A passionate <span>Web Developer</span> & <span>Programmer</span>
+  <!-- PROFILE DRAWER -->
+  <div id="profilePage" aria-hidden="true">
+    <div class="profile-banner">
+      <h1>Bharath Reddy</h1>
     </div>
 
-    <div class="link-card"><a href="https://www.linkedin.com/in/m-bharath-reddy-4a123838b" target="_blank">LinkedIn</a></div>
-    <div class="link-card"><a href="https://github.com/hwhydra4116-web" target="_blank">GitHub</a></div>
+    <div class="profile-content">
+      <img class="profile-avatar" src="https://cdn-icons-png.flaticon.com/512/3177/3177440.png" alt="Bharath" />
+      <h2>Bharath Reddy</h2>
+      <p>Hey there 👋, I'm <strong style="color:#f9a826;">Bharath Reddy</strong><br />
+         A passionate <strong style="color:#2b5c2b;">Web Developer</strong> & <strong style="color:#2b5c2b;">Programmer</strong>
+      </p>
 
-    <button class="back-btn" id="backBtn">⬅ Back to MyNotes42</button>
+      <div class="link-card"><a href="https://www.linkedin.com/in/m-bharath-reddy-4a123838b" target="_blank">LinkedIn</a></div>
+      <div class="link-card"><a href="https://github.com/hwhydra4116-web" target="_blank">GitHub</a></div>
+
+      <button id="closeProfile" class="close-btn">Close</button>
+    </div>
   </div>
 
-<!-- SCRIPT -->
-<script type="module">
-  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+  <!-- SCRIPT -->
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-  const SUPABASE_URL = "https://jrrpinzgrzcmtknqkqsv.supabase.co";
-  const SUPABASE_KEY =
+    const SUPABASE_URL = "https://jrrpinzgrzcmtknqkqsv.supabase.co";
+    const SUPABASE_KEY =
 "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpycnBpbnpncnpjbXRrbnFrcXN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI5NDc0NzcsImV4cCI6MjA3ODUyMzQ3N30.0WYNOzSh1K23fsDIKVfzhooWOIBBmrPaKDyWP7sFo-Q";
 
-  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-  const adminEmail = "gamingmarco143@gmail.com";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const adminEmail = "gamingmarco143@gmail.com";
 
-  const courseEl = document.getElementById("course");
-  const branchEl = document.getElementById("branch");
-  const semesterEl = document.getElementById("semester");
-  const uploadBtn = document.getElementById("uploadBtn");
-  const fileInput = document.getElementById("fileInput");
-  const statusEl = document.getElementById("status");
-  const notesContainer = document.getElementById("notesContainer");
-  const searchBar = document.getElementById("searchBar");
+    const courseEl = document.getElementById("course");
+    const branchEl = document.getElementById("branch");
+    const semesterEl = document.getElementById("semester");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const fileInput = document.getElementById("fileInput");
+    const statusEl = document.getElementById("status");
+    const notesContainer = document.getElementById("notesContainer");
+    const searchBar = document.getElementById("searchBar");
 
-  // DROPDOWNS
-  courseEl.addEventListener("change", () => {
-    branchEl.innerHTML = "";
-    semesterEl.innerHTML = "";
+    // DROPDOWNS
+    courseEl.addEventListener("change", () => {
+      branchEl.innerHTML = "";
+      semesterEl.innerHTML = "";
 
-    if (courseEl.value === "Polytechnic") {
-      ["CSE", "EEE", "ECE", "CME", "CE"].forEach(b => branchEl.add(new Option(b, b)));
-      for (let i = 1; i <= 6; i++) semesterEl.add(new Option("Semester " + i, i));
-    } else if (courseEl.value === "BTech") {
-      ["CSE", "EEE", "AI", "IT", "ECE"].forEach(b => branchEl.add(new Option(b, b)));
-      for (let i = 1; i <= 8; i++) semesterEl.add(new Option("Semester " + i, i));
-    } else {
-      branchEl.add(new Option("Others", "Others"));
-      semesterEl.add(new Option("N/A", "N/A"));
-    }
-  });
+      if (courseEl.value === "Polytechnic") {
+        ["CSE", "EEE", "ECE", "CME", "CE"].forEach(b => branchEl.add(new Option(b, b)));
+        for (let i = 1; i <= 6; i++) semesterEl.add(new Option("Semester " + i, i));
+      } else if (courseEl.value === "BTech") {
+        ["CSE", "EEE", "AI", "IT", "ECE"].forEach(b => branchEl.add(new Option(b, b)));
+        for (let i = 1; i <= 8; i++) semesterEl.add(new Option("Semester " + i, i));
+      } else {
+        branchEl.add(new Option("Others", "Others"));
+        semesterEl.add(new Option("N/A", "N/A"));
+      }
+    });
 
-  // UPLOAD LOGIC
-  uploadBtn.addEventListener("click", async () => {
-    const name = document.getElementById("userNameInput").value.trim();
-    const email = document.getElementById("userEmailInput").value.trim();
-    const course = courseEl.value;
-    const branch = branchEl.value;
-    const semester = semesterEl.value;
-    const subject = document.getElementById("subject").value.trim();
-    const file = fileInput.files[0];
+    // UPLOAD LOGIC
+    uploadBtn.addEventListener("click", async () => {
+      const name = document.getElementById("userNameInput").value.trim();
+      const email = document.getElementById("userEmailInput").value.trim();
+      const course = courseEl.value;
+      const branch = branchEl.value;
+      const semester = semesterEl.value;
+      const subject = document.getElementById("subject").value.trim();
+      const file = fileInput.files[0];
 
-    if (!email || !file || !course || !branch || !semester) {
-      alert("Please fill all required fields and select a file.");
-      return;
-    }
-
-    statusEl.textContent = "Uploading...";
-
-    const fileName = `${Date.now()}_${file.name}`;
-    const { error: uploadError } = await supabase.storage.from("Notes").upload(fileName, file);
-
-    if (uploadError) {
-      statusEl.textContent = "Upload failed: " + uploadError.message;
-      return;
-    }
-
-    const { data: urlData } = supabase.storage.from("Notes").getPublicUrl(fileName);
-    const fileUrl = urlData.publicUrl;
-
-    const { error: insertError } = await supabase.from("noteslist").insert([
-      { course, branch, semester, subject, url: fileUrl, uploaded_by: email, uploader_name: name, file_name: fileName }
-
-    ]);
-
-    if (insertError) {
-      statusEl.textContent = "Database error: " + insertError.message;
-    } else {
-      statusEl.textContent = "✅ Upload successful!";
-      fileInput.value = "";
-      loadNotes();
-    }
-  });
-
-  // LOAD NOTES
-  async function loadNotes() {
-    notesContainer.textContent = "Loading notes...";
-
-    const { data, error } = await supabase
-      .from("noteslist")
-      .select("*")
-      .order("id", { ascending: false });
-
-    if (error) {
-      notesContainer.textContent = "Error loading notes";
-      return;
-    }
-
-    const currentUser = document.getElementById("userEmailInput").value.trim();
-    notesContainer.innerHTML = "";
-
-    data.forEach(note => {
-      if (!isMatch(note)) return;
-
-      const div = document.createElement("div");
-      div.className = "note";
-
-      div.innerHTML = `
-  <h4>${note.subject ? note.subject : "Untitled Note"}</h4>
-  <p><b>Subject:</b> ${note.subject}</p>
-  <p>📘 ${note.course} - ${note.branch} | Semester ${note.semester}</p>
-  <a href="${note.url}" target="_blank">View / Download PDF</a>
-  <p>👤 Uploaded by: ${note.uploader_name}</p>
-`;
-
-
-
-      if (currentUser === note.uploaded_by || currentUser === adminEmail) {
-        const delBtn = document.createElement("button");
-        delBtn.textContent = "Delete";
-        delBtn.className = "delete-btn";
-        delBtn.onclick = () => deleteNote(note);
-        div.appendChild(delBtn);
+      if (!name || !email || !file || !course || !branch || !semester) {
+        alert("Please fill all required fields and select a file.");
+        return;
       }
 
-      notesContainer.appendChild(div);
+      statusEl.textContent = "Uploading...";
+      uploadBtn.disabled = true;
+
+      const fileName = `${Date.now()}_${file.name}`;
+      const { error: uploadError } = await supabase.storage.from("Notes").upload(fileName, file);
+
+      if (uploadError) {
+        statusEl.textContent = "Upload failed: " + uploadError.message;
+        uploadBtn.disabled = false;
+        return;
+      }
+
+      const { data: urlData } = supabase.storage.from("Notes").getPublicUrl(fileName);
+      const fileUrl = urlData.publicUrl;
+
+      const { error: insertError } = await supabase.from("noteslist").insert([
+        { course, branch, semester, subject, url: fileUrl, uploaded_by: email, uploader_name: name, file_name: fileName }
+      ]);
+
+      if (insertError) {
+        statusEl.textContent = "Database error: " + insertError.message;
+      } else {
+        statusEl.textContent = "✅ Upload successful!";
+        fileInput.value = "";
+        document.getElementById("subject").value = "";
+        loadNotes();
+      }
+      uploadBtn.disabled = false;
     });
-  }
 
-  // SEARCH MATCH
-  function isMatch(note) {
-    const q = searchBar.value.toLowerCase();
-    return (
-      note.subject?.toLowerCase().includes(q) ||
-      note.branch?.toLowerCase().includes(q) ||
-      note.course?.toLowerCase().includes(q)
-    );
-  }
+    // LOAD NOTES
+    let allNotes = [];
+    async function loadNotes() {
+      notesContainer.textContent = "Loading notes...";
 
-  searchBar.addEventListener("input", loadNotes);
+      const { data, error } = await supabase
+        .from("noteslist")
+        .select("*")
+        .order("id", { ascending: false });
 
-  // DELETE
-  async function deleteNote(note) {
-    if (!confirm(`Delete "${note.subject}"?`)) return;
+      if (error) {
+        notesContainer.textContent = "Error loading notes";
+        console.error(error);
+        return;
+      }
 
-    const { error: storageError } = await supabase.storage.from("Notes").remove([note.file_name]);
-    if (storageError) {
-      alert("Error deleting file: " + storageError.message);
-      return;
+      allNotes = data || [];
+      renderNotes(allNotes);
     }
 
-    const { error: dbError } = await supabase.from("noteslist").delete().eq("id", note.id);
-    if (dbError) {
-      alert("Error deleting record: " + dbError.message);
-      return;
+    function renderNotes(list) {
+      const currentUser = document.getElementById("userEmailInput").value.trim();
+      notesContainer.innerHTML = "";
+
+      if (!list || list.length === 0) {
+        notesContainer.textContent = "No notes uploaded yet.";
+        return;
+      }
+
+      list.forEach(note => {
+        if (!isMatch(note)) return;
+
+        const div = document.createElement("div");
+        div.className = "note";
+
+        const title = note.subject ? escapeHtml(note.subject) : "Untitled Note";
+        const uploader = note.uploader_name ? escapeHtml(note.uploader_name) : "Unknown";
+
+        div.innerHTML = `
+          <h4>${title}</h4>
+          <p><b>Subject:</b> ${escapeHtml(note.subject || "")}</p>
+          <p>📘 ${escapeHtml(note.course || "")} - ${escapeHtml(note.branch || "")} | Semester ${escapeHtml(String(note.semester || ""))}</p>
+          <div style="margin-top:8px"><a href="${note.url}" target="_blank">View / Download PDF</a></div>
+          <p style="margin-top:8px">👤 Uploaded by: ${uploader}</p>
+        `;
+
+        if (currentUser === note.uploaded_by || currentUser === adminEmail) {
+          const delBtn = document.createElement("button");
+          delBtn.textContent = "Delete";
+          delBtn.className = "delete-btn";
+          delBtn.onclick = () => deleteNote(note);
+          div.appendChild(delBtn);
+        }
+
+        notesContainer.appendChild(div);
+      });
     }
 
-    alert("Deleted successfully!");
+    // SEARCH MATCH
+    function isMatch(note) {
+      const q = (searchBar.value || "").toLowerCase().trim();
+      if (!q) return true;
+      return (
+        (note.subject || "").toLowerCase().includes(q) ||
+        (note.branch || "").toLowerCase().includes(q) ||
+        (note.course || "").toLowerCase().includes(q) ||
+        (note.uploader_name || "").toLowerCase().includes(q)
+      );
+    }
+
+    searchBar.addEventListener("input", () => renderNotes(allNotes));
+
+    // DELETE
+    async function deleteNote(note) {
+      if (!confirm(`Delete "${note.subject || 'this note'}"?`)) return;
+
+      const { error: storageError } = await supabase.storage.from("Notes").remove([note.file_name]);
+      if (storageError) {
+        alert("Error deleting file: " + storageError.message);
+        return;
+      }
+
+      const { error: dbError } = await supabase.from("noteslist").delete().eq("id", note.id);
+      if (dbError) {
+        alert("Error deleting record: " + dbError.message);
+        return;
+      }
+
+      alert("Deleted successfully!");
+      loadNotes();
+    }
+
+    // small HTML-escape helper
+    function escapeHtml(str = "") {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    // PROFILE DRAWER logic (open/close overlay + close button)
+    const profileBtn = document.getElementById("profileBtn");
+    const profilePage = document.getElementById("profilePage");
+    const drawerOverlay = document.getElementById("drawerOverlay");
+    const closeProfile = document.getElementById("closeProfile");
+
+    function openProfile() {
+      profilePage.classList.add("open");
+      drawerOverlay.classList.add("open");
+      profilePage.setAttribute("aria-hidden", "false");
+    }
+    function closeProfileDrawer() {
+      profilePage.classList.remove("open");
+      drawerOverlay.classList.remove("open");
+      profilePage.setAttribute("aria-hidden", "true");
+    }
+
+    profileBtn.addEventListener("click", openProfile);
+    closeProfile.addEventListener("click", closeProfileDrawer);
+    drawerOverlay.addEventListener("click", closeProfileDrawer);
+
+    // also close on Escape key
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeProfileDrawer();
+    });
+
+    // initial load
     loadNotes();
-  }
-
-  // PROFILE PAGE TOGGLE
-  document.getElementById("profileBtn").onclick = () => {
-    document.getElementById("mainPage").style.display = "none";
-    document.getElementById("profilePage").style.display = "block";
-  };
-
-  document.getElementById("backBtn").onclick = () => {
-    document.getElementById("profilePage").style.display = "none";
-    document.getElementById("mainPage").style.display = "block";
-    loadNotes();
-  };
-
-  loadNotes();
-</script>
-
+  </script>
 </body>
 </html>
