@@ -190,7 +190,9 @@
     <header class="topbar">
       <h1>MyNotes42</h1>
       <div class="profile-btn" id="profileBtn">
-        <img src="1000078762.jpg" alt="Profile" />
+     <img src="https://cdn-icons-png.flaticon.com/512/3177/3177440.png" alt="Profile" />
+      </div>
+
       </div>
     </header>
 
@@ -201,8 +203,12 @@
       <section class="upload-card">
         <h2>Upload Notes</h2>
 
-        <label>Your email (needed for delete access)</label>
-        <input id="userEmailInput" type="email" placeholder="you@example.com" />
+        <label>Your Name</label>
+<input id="userNameInput" type="text" placeholder="Enter your name" />
+
+<label>Your Email (needed for delete access)</label>
+<input id="userEmailInput" type="email" placeholder="you@example.com" />
+
 
         <label>Course</label>
         <select id="course">
@@ -289,6 +295,7 @@
 
   // UPLOAD LOGIC
   uploadBtn.addEventListener("click", async () => {
+    const name = document.getElementById("userNameInput").value.trim();
     const email = document.getElementById("userEmailInput").value.trim();
     const course = courseEl.value;
     const branch = branchEl.value;
@@ -315,7 +322,8 @@
     const fileUrl = urlData.publicUrl;
 
     const { error: insertError } = await supabase.from("noteslist").insert([
-      { course, branch, semester, subject, url: fileUrl, uploaded_by: email, file_name: fileName }
+      { course, branch, semester, subject, url: fileUrl, uploaded_by: email, uploader_name: name, file_name: fileName }
+
     ]);
 
     if (insertError) {
@@ -355,7 +363,7 @@
   <p><b>Subject:</b> ${note.subject}</p>
   <p>📘 ${note.course} - ${note.branch} | Semester ${note.semester}</p>
   <a href="${note.url}" target="_blank">View / Download PDF</a>
-  <p>👤 Uploaded by: ${note.uploaded_by}</p>
+  <p>👤 Uploaded by: ${note.uploader_name}</p>
 `;
 
 
